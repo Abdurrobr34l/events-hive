@@ -1,5 +1,29 @@
-const findUserByEmail = async (email : string) => {}
+import { pool } from "../../db";
+import type { CreateUserData } from "./auth.interface";
+
+const findUserByEmail = async (email: string) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM users WHERE email = $1
+    `,
+    [email],
+  );
+  return result.rows[0] ?? null;
+};
+
+const createUser = async (userData: CreateUserData) => {
+  const user = await pool.query(
+    `
+    INSERT INTO users (name, email, password, role)
+    VALUES ($1, $2, $3, $4)
+    RETURNING id, name, email, role, created_at, updated_at
+    `,
+    [userData.name, userData.email, userData.password, userData.role],
+  );
+  return user.rows[0]
+};
 
 export const authRepository = {
-  findUserByEmail
-}
+  findUserByEmail,
+  createUser,
+};
