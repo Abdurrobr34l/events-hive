@@ -10,10 +10,25 @@ const signup = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error) {
-    res.status(500).json({
+    let statusCode = 500;
+    let message = "Internal server error";
+
+    if (error instanceof Error) {
+      if (error.message.startsWith("Invalid role")) {
+        statusCode = 400;
+        message = error.message;
+      } else if (error.message.startsWith("Validation:")) {
+        statusCode = 400;
+        message = error.message;
+      } else if (error.message === "Email already registered") {
+        statusCode = 409;
+        message = error.message;
+      }
+    }
+
+    res.status(statusCode).json({
       success: false,
-      message: error,
-      error: error,
+      message,
     });
   }
 };

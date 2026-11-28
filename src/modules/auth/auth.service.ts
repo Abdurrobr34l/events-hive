@@ -3,8 +3,29 @@ import type { CreateUserData, SignupUserData } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 
 const signupUserInDB = async (data: SignupUserData) => {
+  //*CHECK NAME, EMAIL AND PASSWORD
+  if (!data.name || !data.name.trim()) {
+    throw new Error("Validation: Name is required");
+  }
+  if (!data.email || !data.email.trim()) {
+    throw new Error("Validation: Email is required");
+  }
+  if (!data.password || !data.password.trim()) {
+    throw new Error("Validation: Password is required");
+  }
+
+  //* ADDED REGEX FOR EMAIL
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(data.email)) {
+    throw new Error("Validation: Invalid email format");
+  }
+
   //* CHECKING ROLE, SO THAT UNKNOW ROLE CANNOT ACCESS
-  if (data.role !== undefined && data.role !== "attendee" && data.role !== "organizer") {
+  if (
+    data.role !== undefined &&
+    data.role !== "attendee" &&
+    data.role !== "organizer"
+  ) {
     throw new Error("Invalid role. Only attendee and organizer are allowed.");
   }
 
@@ -25,7 +46,7 @@ const signupUserInDB = async (data: SignupUserData) => {
     role: data.role ?? "attendee",
   };
   const result = await authRepository.createUser(userData);
-  return result
+  return result;
 };
 
 export const authService = {
