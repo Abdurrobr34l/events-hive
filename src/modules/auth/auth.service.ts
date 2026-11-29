@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import type { CreateUserData, SignupUserData } from "./auth.interface";
 import { authRepository } from "./auth.repository";
+import AppError from "../../utils/app-error";
 
 const signupUserInDB = async (data: SignupUserData) => {
   //* CHECKING IS name, email and password VALUE ARE EMPTY OR NOT
@@ -8,24 +9,25 @@ const signupUserInDB = async (data: SignupUserData) => {
     return typeof value !== "string" || value.trim() === "";
   };
   if (conditions(data.name)) {
-    throw new Error("Validation: Name cannot be kept empty.");
+    throw new AppError("Name cannot be kept empty.", 400);
   }
   if (conditions(data.email)) {
-    throw new Error("Validation: Email cannot be kept empty.");
+    throw new AppError("Email cannot be kept empty.", 400);
   }
+
   //* CHECKING EMAIL FORMAT
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  if (!emailRegex.test(data.email.trim())) {
-    throw new Error("Validation: Invalid email. Use a valid format (e.g. name@gmail.com).");
+  if (!emailRegex.test(data.email.trim().toLocaleLowerCase())) {
+    throw new AppError("Invalid email. Use a valid format (e.g. name@gmail.com).", 400);
   }
   if (conditions(data.password)) {
-    throw new Error("Validation: Password cannot be kept empty.");
+    throw new AppError("Password cannot be kept empty.", 400);
   }
 
   //* CHECKING IS THE EMAIL ALREADY EXIST IN DATABASE OR NOT
   const isEmailPresent = await authRepository.findUserByEmail(data.email);
   if (isEmailPresent) {
-    throw new Error("Email already registered");
+    throw new AppError("Email already registered", 409);
   }
 
   //* CHECKING ROLE, SO THAT UNKNOW ROLE CANNOT ACCESS
@@ -34,7 +36,10 @@ const signupUserInDB = async (data: SignupUserData) => {
     data.role !== "attendee" &&
     data.role !== "organizer"
   ) {
-    throw new Error("Invalid role. Only attendee and organizer are allowed.");
+    throw new AppError(
+      "Invalid role. Only attendee and organizer are allowed.",
+      400,
+    );
   }
 
   //* HASHING THE REQ DATA PASSWORD BEFORE INSERTING INTO DATABASE
