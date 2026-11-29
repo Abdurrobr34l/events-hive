@@ -13,8 +13,19 @@ const signupUserInDB = async (data: SignupUserData) => {
   if (conditions(data.email)) {
     throw new Error("Validation: Email cannot be kept empty.");
   }
+  //* CHECKING EMAIL FORMAT
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailRegex.test(data.email.trim())) {
+    throw new Error("Validation: Invalid email. Use a valid format (e.g. name@gmail.com).");
+  }
   if (conditions(data.password)) {
     throw new Error("Validation: Password cannot be kept empty.");
+  }
+
+  //* CHECKING IS THE EMAIL ALREADY EXIST IN DATABASE OR NOT
+  const isEmailPresent = await authRepository.findUserByEmail(data.email);
+  if (isEmailPresent) {
+    throw new Error("Email already registered");
   }
 
   //* CHECKING ROLE, SO THAT UNKNOW ROLE CANNOT ACCESS
@@ -24,12 +35,6 @@ const signupUserInDB = async (data: SignupUserData) => {
     data.role !== "organizer"
   ) {
     throw new Error("Invalid role. Only attendee and organizer are allowed.");
-  }
-
-  //* CHECKING IS THE EMAIL ALREADY EXIST IN DATABASE OR NOT
-  const isEmailPresent = await authRepository.findUserByEmail(data.email);
-  if (isEmailPresent) {
-    throw new Error("Email already registered");
   }
 
   //* HASHING THE REQ DATA PASSWORD BEFORE INSERTING INTO DATABASE
