@@ -10,4 +10,9 @@ export interface CreateUserData {
   email: string;
   password: string; //(The hashed password)
   role: "attendee" | "organizer";
-} 
+}
+
+export interface LoginUserData {
+  email: string;
+  password: string;
+}

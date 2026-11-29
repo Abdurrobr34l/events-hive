@@ -1,11 +1,16 @@
 import bcrypt from "bcryptjs";
-import type { CreateUserData, SignupUserData } from "./auth.interface";
+import type {
+  CreateUserData,
+  LoginUserData,
+  SignupUserData,
+} from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import AppError from "../../utils/app-error";
 
+//* USER SIGNUP
 const signupUserInDB = async (data: SignupUserData) => {
   //* CHECKING IS name, email and password VALUE ARE EMPTY OR NOT
-  const conditions = (value: string) => {
+  const conditions = (value: unknown) => {
     return typeof value !== "string" || value.trim() === "";
   };
   if (conditions(data.name)) {
@@ -14,18 +19,22 @@ const signupUserInDB = async (data: SignupUserData) => {
   if (conditions(data.email)) {
     throw new AppError("Email cannot be kept empty.", 400);
   }
+  const email = data.email.trim().toLowerCase();
 
   //* CHECKING EMAIL FORMAT
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  if (!emailRegex.test(data.email.trim().toLocaleLowerCase())) {
-    throw new AppError("Invalid email. Use a valid format (e.g. name@gmail.com).", 400);
+  if (!emailRegex.test(email)) {
+    throw new AppError(
+      "Invalid email. Use a valid format (e.g. name@gmail.com).",
+      400,
+    );
   }
   if (conditions(data.password)) {
     throw new AppError("Password cannot be kept empty.", 400);
   }
 
   //* CHECKING IS THE EMAIL ALREADY EXIST IN DATABASE OR NOT
-  const isEmailPresent = await authRepository.findUserByEmail(data.email);
+  const isEmailPresent = await authRepository.findUserByEmail(email);
   if (isEmailPresent) {
     throw new AppError("Email already registered", 409);
   }
@@ -48,7 +57,7 @@ const signupUserInDB = async (data: SignupUserData) => {
   //* SENDING DATA WITH HASHED PASSWORD TO REPOSITORY file TO INSERT THEM INTO DATABASE
   const userData: CreateUserData = {
     name: data.name,
-    email: data.email,
+    email: email,
     password: hashedPassword,
     role: data.role ?? "attendee",
   };
@@ -56,6 +65,44 @@ const signupUserInDB = async (data: SignupUserData) => {
   return result;
 };
 
+//* USER LOGIN
+const loginUser = async (data: LoginUserData) => {
+  //* CHECKING EMAIL
+  if (typeof data.email !== "string" || data.email.trim() === "") {
+    throw new AppError("Email cannot be empty.", 400);
+  }
+
+  const email = data.email.trim().toLowerCase();
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailRegex.test(email)) {
+    throw new AppError("Invalid email format.", 400);
+  }
+
+  //* CHECKING PASSWORD
+  if (typeof data.password !== "string" || data.password.trim() === "") {
+    throw new AppError("Password cannot be empty.", 400);
+  }
+
+  const user = await authRepository.findUserByEmail(email);
+
+  if (!user) {
+    throw new AppError("Invalid email or password.", 401);
+  }
+
+  const isPasswordMatched = await bcrypt.compare(data.password, user.password);
+  if (!isPasswordMatched) {
+    throw new AppError("Invalid email or password.", 401);
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+};
+
 export const authService = {
   signupUserInDB,
+  loginUser,
 };

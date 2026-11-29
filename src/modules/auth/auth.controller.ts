@@ -34,7 +34,12 @@ const signup = async (req: Request, res: Response) => {
   return successResponse(res, 201, "User registered successfully", result);
 };
 
-const login = (req: Request, res: Response) => {};
+//* USER LOGIN
+const login = async (req: Request, res: Response) => {
+  const result = authService.loginUser(req.body);
+
+  return successResponse(res, 201, "User LoggedIn successfully", result)
+};
 
 export const authController = {
   signup,
