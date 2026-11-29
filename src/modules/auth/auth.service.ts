@@ -6,6 +6,8 @@ import type {
 } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import AppError from "../../utils/app-error";
+import jwt, { type SignOptions } from "jsonwebtoken";
+import config from "../../config/env";
 
 //* USER SIGNUP
 const signupUserInDB = async (data: SignupUserData) => {
@@ -94,11 +96,29 @@ const loginUser = async (data: LoginUserData) => {
     throw new AppError("Invalid email or password.", 401);
   }
 
+  const jwtOptions: SignOptions = {
+  expiresIn: config.jwt_expires_in as NonNullable<
+    SignOptions["expiresIn"]
+  >,
+};
+
+  const token = jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+    },
+    config.secret_credential,
+    jwtOptions,
+  );
+
   return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
   };
 };
 

@@ -16,3 +16,8 @@ export interface LoginUserData {
   email: string;
   password: string;
 }
+
+export interface JwtPayload {
+  id: number;
+  role: "attendee" | "organizer";
+}
