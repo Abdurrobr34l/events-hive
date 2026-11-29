@@ -3,21 +3,18 @@ import type { CreateUserData, SignupUserData } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 
 const signupUserInDB = async (data: SignupUserData) => {
-  //*CHECK NAME, EMAIL AND PASSWORD
-  if (!data.name || !data.name.trim()) {
-    throw new Error("Validation: Name is required");
+  //* CHECKING IS name, email and password VALUE ARE EMPTY OR NOT
+  const conditions = (value: string) => {
+    return typeof value !== "string" || value.trim() === "";
+  };
+  if (conditions(data.name)) {
+    throw new Error("Validation: Name cannot be kept empty.");
   }
-  if (!data.email || !data.email.trim()) {
-    throw new Error("Validation: Email is required");
+  if (conditions(data.email)) {
+    throw new Error("Validation: Email cannot be kept empty.");
   }
-  if (!data.password || !data.password.trim()) {
-    throw new Error("Validation: Password is required");
-  }
-
-  //* ADDED REGEX FOR EMAIL
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(data.email)) {
-    throw new Error("Validation: Invalid email format");
+  if (conditions(data.password)) {
+    throw new Error("Validation: Password cannot be kept empty.");
   }
 
   //* CHECKING ROLE, SO THAT UNKNOW ROLE CANNOT ACCESS
