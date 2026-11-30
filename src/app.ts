@@ -13,6 +13,9 @@ app.use(express.json()); //* BODYPARSER
 //* SIGNUP
 app.use("/", authRoute)
 
+//* LOGIN
+app.use("/", authRoute)
+
 //* GLOBAL ERROR HANDLER
 app.use(globalErrorHandler)
 
