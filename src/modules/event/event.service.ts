@@ -10,14 +10,22 @@ const checkEventId = (eventId: number) => {
 
 //* CREATE EVENT
 const createEvent = async (eventData: CreateEventData, organizerId: number) => {
+  if (!eventData || typeof eventData !== "object" || Array.isArray(eventData)) {
+    throw new AppError("Invalid request body.", 400);
+  }
   const { title, description, category, date, location, total_seats, price } =
     eventData;
+
   //? Checking Event Field
   if (
-    !title?.trim() ||
-    !description?.trim() ||
-    !category?.trim() ||
-    !location?.trim()
+    typeof title !== "string" ||
+    !title.trim() ||
+    typeof description !== "string" ||
+    !description.trim() ||
+    typeof category !== "string" ||
+    !category.trim() ||
+    typeof location !== "string" ||
+    !location.trim()
   ) {
     throw new AppError("All event fields are required.", 400);
   }
@@ -74,6 +82,9 @@ const updateEvent = async (
   organizerId: number,
 ) => {
   checkEventId(eventId);
+  if (!eventData || typeof eventData !== "object" || Array.isArray(eventData)) {
+    throw new AppError("Invalid request body.", 400);
+  }
 
   //?  Check whether the event exists
   const existingEvent = await eventRepository.getEventById(eventId);

@@ -7,7 +7,7 @@ const createBooking = async (
   attendeeId: number,
   bookingData: CreateBookingData,
 ) => {
-  if (!bookingData || typeof bookingData !== "object") {
+  if (!bookingData || typeof bookingData !== "object" || Array.isArray(bookingData)) {
     throw new AppError("Invalid booking data.", 400);
   }
 

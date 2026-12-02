@@ -11,6 +11,11 @@ import config from "../../config/env";
 
 //* USER SIGNUP
 const signupUserInDB = async (data: SignupUserData) => {
+  //* CHECKING DATA TYPES
+  if (!data || typeof data !== "object") {
+    throw new AppError("Invalid request body.", 400);
+  }
+
   //* CHECKING IS name, email and password VALUE ARE EMPTY OR NOT
   const conditions = (value: unknown) => {
     return typeof value !== "string" || value.trim() === "";
@@ -69,6 +74,11 @@ const signupUserInDB = async (data: SignupUserData) => {
 
 //* USER LOGIN
 const loginUser = async (data: LoginUserData) => {
+  //* CHECKING DATA TYPES
+  if (!data || typeof data !== "object") {
+    throw new AppError("Invalid request body.", 400);
+  }
+
   //* CHECKING EMAIL
   if (typeof data.email !== "string" || data.email.trim() === "") {
     throw new AppError("Email cannot be empty.", 400);
@@ -97,10 +107,8 @@ const loginUser = async (data: LoginUserData) => {
   }
 
   const jwtOptions: SignOptions = {
-  expiresIn: config.jwt_expires_in as NonNullable<
-    SignOptions["expiresIn"]
-  >,
-};
+    expiresIn: config.jwt_expires_in as NonNullable<SignOptions["expiresIn"]>,
+  };
 
   const token = jwt.sign(
     {
