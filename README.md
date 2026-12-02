@@ -6,6 +6,16 @@ Built with **Node.js, Express.js, TypeScript, and PostgreSQL**, following a modu
 
 ---
 
+## Live API
+
+Base URL: https://event-hive-khaki.vercel.app/
+
+Health Check:
+https://event-hive-khaki.vercel.app/
+
+View all Events:
+https://event-hive-khaki.vercel.app/api/v1/events
+
 ## Features
 
 ### Authentication & Authorization
@@ -271,6 +281,181 @@ http://localhost:3000/api/v1
 
 ---
 
+### API Request Details & Response Status Codes
+
+All protected endpoints require a JWT token in the Authorization header:
+
+```http
+Authorization: Bearer <your_jwt_token>
+```
+
+#### 1. Authentication
+
+**POST `/auth/signup`**
+
+Request Body:
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "attendee"
+}
+```
+
+| Field | Type | Required |
+|---|---|---|
+| name | string | Yes |
+| email | string | Yes |
+| password | string | Yes |
+| role | string | No (defaults to attendee) |
+
+Allowed roles: `attendee`, `organizer`.
+
+Status Codes: `201` Registered successfully, `400` Invalid input, `409` Email already exists.
+
+**POST `/auth/login`**
+
+Request Body:
+```json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+| Field | Type | Required |
+|---|---|---|
+| email | string | Yes |
+| password | string | Yes |
+
+Status Codes: `200` Login successful, `400` Invalid input, `401` Invalid credentials.
+
+#### 2. Events
+
+**POST `/events`**
+
+Access: Organizer only.
+
+Request Body:
+```json
+{
+  "title": "Web Development Workshop",
+  "description": "A practical web development workshop.",
+  "category": "Technology",
+  "date": "2027-01-15T10:00:00",
+  "location": "Chattogram",
+  "total_seats": 100,
+  "price": 500
+}
+```
+
+| Field | Type | Required |
+|---|---|---|
+| title | string | Yes |
+| description | string | Yes |
+| category | string | Yes |
+| date | string | Yes |
+| location | string | Yes |
+| total_seats | number | Yes |
+| price | number | Yes |
+
+The `organizer_id` is automatically taken from the authenticated user's JWT.
+
+Status Codes: `201` Created, `400` Invalid input, `401` Authentication required, `403` Organizer access required.
+
+**GET `/events`**
+
+Access: Public.
+
+Optional query parameter:
+
+| Parameter | Type | Description |
+|---|---|---|
+| search | string | Search events by title or description |
+
+Example:
+```http
+GET /events?search=workshop
+```
+
+Status Codes: `200` Events retrieved successfully.
+
+**GET `/events/:id`**
+
+Access: Public.
+
+Path parameter: `id` – Event ID.
+
+Status Codes: `200` Retrieved successfully, `400` Invalid event ID, `404` Event not found.
+
+**PATCH `/events/:id`**
+
+Access: Event owner (Organizer).
+
+Request Body (all fields are optional, but at least one must be provided):
+```json
+{
+  "title": "Updated Web Development Workshop",
+  "price": 600,
+  "total_seats": 120
+}
+```
+
+Allowed fields: `title`, `description`, `category`, `date`, `location`, `total_seats`, `price`.
+
+Status Codes: `200` Updated successfully, `400` Invalid input or insufficient capacity, `401` Authentication required, `403` Not the event owner, `404` Event not found.
+
+**DELETE `/events/:id`**
+
+Access: Event owner (Organizer).
+
+Request Body: None.
+
+Status Codes: `200` Deleted successfully, `400` Event has confirmed bookings, `401` Authentication required, `403` Not the event owner, `404` Event not found.
+
+#### 3. Bookings
+
+**POST `/bookings`**
+
+Access: Authenticated attendees and organizers. Organizers cannot book their own events.
+
+Request Body:
+```json
+{
+  "event_id": 1,
+  "tickets_booked": 2
+}
+```
+
+| Field | Type | Required |
+|---|---|---|
+| event_id | number | Yes |
+| tickets_booked | number | Yes |
+
+Status Codes: `201` Booking successful, `400` Invalid input or insufficient seats, `401` Authentication required, `403` Cannot book own event, `404` Event not found.
+
+**GET `/bookings`**
+
+Access: Authenticated users.
+
+Request Body: None.
+
+Returns the authenticated user's bookings, ordered by newest first.
+
+Status Codes: `200` Retrieved successfully, `401` Authentication required.
+
+**PATCH `/bookings/:id/cancel`**
+
+Access: Booking owner.
+
+Path parameter: `id` – Booking ID.
+
+Request Body: None.
+
+Status Codes: `200` Cancelled successfully, `400` Event has already passed, `401` Authentication required, `403` Not the booking owner, `404` Booking not found, `409` Booking already cancelled.
+
+
 ## Installation & Setup
 
 ### Prerequisites
@@ -291,7 +476,7 @@ git clone https://github.com/Abdurrobr34l/events-hive.git
 ### 2. Navigate to the Project
 
 ```bash
-cd event-hive
+cd events-hive
 ```
 
 ### 3. Install Dependencies
@@ -467,7 +652,7 @@ The API has been manually tested using Postman and browser requests.
 Verified scenarios include:
 
 - Successful user authentication.
-- Invalid and expired JWT handling.
+- Invalid JWT handling.
 - Role-based access restrictions.
 - Event creation, retrieval, updating, and deletion.
 - Event searching.
