@@ -10,9 +10,6 @@ Built with **Node.js, Express.js, TypeScript, and PostgreSQL**, following a modu
 
 Base URL: https://event-hive-khaki.vercel.app/
 
-Health Check:
-https://event-hive-khaki.vercel.app/
-
 View all Events:
 https://event-hive-khaki.vercel.app/api/v1/events
 
