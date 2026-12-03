@@ -671,10 +671,10 @@ npx tsc --noEmit
 
 ---
 
-## Interview Videos
+<!-- ## Interview Videos -->
 
-- Both interview videos are available in the following Google Drive folder:
-https://drive.google.com/drive/u/0/folders/14J5GAJB9DtW45I1s1woizVPZVnfcRxmt
+<!-- - Both interview videos are available in the following Google Drive folder: -->
+<!-- https://drive.google.com/drive/u/0/folders/14J5GAJB9DtW45I1s1woizVPZVnfcRxmt -->
 
 ## 👨‍💻 Author
 
